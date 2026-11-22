@@ -1,0 +1,22 @@
+[project]
+name = "unn-2026-sklyarov-bot"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "ruff",
+    "mypy",
+]
+
+[tool.ruff.lint]
+select = [
+    "E", "F", "I", "UP", "B", "SIM", "ARG",
+]
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+explicit_package_bases = true
+packages = ["bot"]
