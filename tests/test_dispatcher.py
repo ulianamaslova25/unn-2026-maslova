@@ -11,7 +11,8 @@ class DispatcherTest(unittest.TestCase):
         calls = []
 
         class StopHandler:
-            def can_handle(self, _: Any): return True
+            def can_handle(self, _: Any):
+                return True
 
             def handle(self, _: Any, __: Any):
                 calls.append(1)
@@ -26,7 +27,8 @@ class DispatcherTest(unittest.TestCase):
         calls = []
 
         class ContinueHandler:
-            def can_handle(self, _: Any): return True
+            def can_handle(self, _: Any):
+                return True
 
             def handle(self, _: Any, __: Any):
                 calls.append(1)

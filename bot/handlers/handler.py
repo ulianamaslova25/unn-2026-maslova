@@ -9,6 +9,7 @@ class HandlerStatus(Enum):
     CONTINUE = auto()
     STOP = auto()
 
+
 class Handler(ABC):
     @abstractmethod
     def can_handle(self, update: dict[str, Any]) -> bool:
