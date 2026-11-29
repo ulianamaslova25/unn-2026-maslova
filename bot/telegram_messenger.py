@@ -4,6 +4,7 @@ from typing import Any
 
 from bot.messenger import Messenger
 
+# Должен быть больше timeout, который long polling передаёт в getUpdates.
 REQUEST_TIMEOUT = 40
 
 
@@ -12,29 +13,31 @@ class TelegramMessenger(Messenger):
         self._url = f"{base_url.rstrip('/')}/bot{token}"
 
     def get_updates(self, **params: object) -> list[dict[str, Any]]:
-        result = self._request("getUpdates", params)
-        if not isinstance(result, list):
-            raise RuntimeError("Telegram API returned an invalid updates list")
-        return result
+        updates: list[dict[str, Any]] = self._request("getUpdates", params)["result"]
+        return updates
 
     def send_message(self, **params: object) -> dict[str, Any]:
-        result = self._request("sendMessage", params)
-        if not isinstance(result, dict):
-            raise RuntimeError("Telegram API returned an invalid message result")
-        return result
+        return self._request("sendMessage", params)
 
-    def _request(self, method: str, params: dict[str, object]) -> Any:
+    def send_sticker(self, **params: object) -> dict[str, Any]:
+        return self._request("sendSticker", params)
+
+    def answer_callback_query(self, **params: object) -> dict[str, Any]:
+        return self._request("answerCallbackQuery", params)
+
+    def delete_message(self, **params: object) -> dict[str, Any]:
+        return self._request("deleteMessage", params)
+
+    def _request(self, method: str, params: dict[str, object]) -> dict[str, Any]:
         request = urllib.request.Request(
-            url=f"{self._url}/{method}",
-            data=json.dumps(params).encode("utf-8"),
+            f"{self._url}/{method}",
+            data=json.dumps(params).encode(),
             headers={"Content-Type": "application/json"},
             method="POST",
         )
         with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT) as response:
             payload: dict[str, Any] = json.loads(response.read())
 
-        if not payload.get("ok", False):
-            msg = payload.get("description", "Telegram API request failed")
-            raise RuntimeError(str(msg))
-
-        return payload.get("result")
+        if not payload["ok"]:
+            raise RuntimeError(payload.get("description"))
+        return payload

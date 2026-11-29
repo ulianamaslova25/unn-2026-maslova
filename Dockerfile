@@ -1,13 +1,8 @@
 FROM python:3.14-alpine
-
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/uv
-
 WORKDIR /app
-
-COPY pyproject.toml uv.lock ./
-
-RUN uv sync --frozen --no-dev
-
 COPY bot/ bot/
-
+COPY migrations/ migrations/
+ENV DATABASE_PATH=/data/database.sqlite
+ENV MIGRATIONS_DIR=/app/migrations
+VOLUME /data
 CMD ["python", "-u", "-m", "bot"]

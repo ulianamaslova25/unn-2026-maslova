@@ -281,7 +281,7 @@ wheels = [
 ]
 
 [[package]]
-name = "unn-2026-sklyarov-bot"
+name = "unn-2026-maslova"
 version = "0.1.0"
 source = { virtual = "." }
 

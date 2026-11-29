@@ -1,25 +1,69 @@
 import unittest
 
+from fake import Fake
+
+from bot.dispatcher import Dispatcher
 from bot.long_polling import poll_once
-from tests.fake import Fake
+from bot.messenger import Messenger
 
 
-class LongPollingTest(unittest.TestCase):
-    def test_advances_offset(self):
-        messenger = Fake({"get_updates": lambda **_: [{"update_id": 5}]})
-        dispatcher = Fake({"dispatch": lambda _: None})
-        new_offset = poll_once(dispatcher, messenger, 0)
-        self.assertEqual(new_offset, 6)
+class PollOnceTest(unittest.TestCase):
+    def test_single_update_dispatches_and_advances_offset(self) -> None:
+        update = {
+            "update_id": 2026,
+            "message": {
+                "message_id": 1,
+                "chat": {"id": 1, "type": "private"},
+                "text": "Hello world",
+            },
+        }
+        requested = []
+        dispatched = []
 
-    def test_empty_updates_no_change(self):
-        messenger = Fake({"get_updates": lambda **_: []})
-        dispatcher = Fake({"dispatch": lambda _: None})
-        new_offset = poll_once(dispatcher, messenger, 10)
-        self.assertEqual(new_offset, 10)
+        def fake_get_updates(**params):
+            requested.append(params)
+            return [update]
 
-    def test_max_offset_logic(self):
-        updates = [{"update_id": 5}, {"update_id": 3}]
-        messenger = Fake({"get_updates": lambda **_: updates})
-        dispatcher = Fake({"dispatch": lambda _: None})
-        new_offset = poll_once(dispatcher, messenger, 0)
-        self.assertEqual(new_offset, 6)
+        messenger: Messenger = Fake({"get_updates": fake_get_updates})
+        dispatcher: Dispatcher = Fake({"dispatch": dispatched.append})
+
+        next_offset = poll_once(dispatcher, messenger, offset=0)
+
+        self.assertEqual(
+            requested,
+            [
+                {
+                    "offset": 0,
+                    "limit": 10,
+                    "timeout": 30,
+                    "allowed_updates": ["message", "callback_query"],
+                }
+            ],
+        )
+        self.assertEqual(dispatched, [update])
+        self.assertEqual(next_offset, 2027)
+
+    def test_empty_updates_does_not_dispatch(self) -> None:
+        dispatched = []
+        messenger: Messenger = Fake({"get_updates": lambda **_: []})
+        dispatcher: Dispatcher = Fake({"dispatch": dispatched.append})
+
+        next_offset = poll_once(dispatcher, messenger, offset=0)
+
+        self.assertEqual(dispatched, [])
+        self.assertEqual(next_offset, 0)
+
+    def test_unordered_update_ids_uses_max_offset(self) -> None:
+        # Сначала больший id, потом меньший — без max offset стал бы 51.
+        update_high = {"update_id": 100, "message": {"text": "first"}}
+        update_low = {"update_id": 50, "message": {"text": "second"}}
+        dispatched = []
+        messenger: Messenger = Fake(
+            {"get_updates": lambda **_: [update_high, update_low]}
+        )
+        dispatcher: Dispatcher = Fake({"dispatch": dispatched.append})
+
+        next_offset = poll_once(dispatcher, messenger, offset=0)
+
+        self.assertEqual(dispatched, [update_high, update_low])
+        self.assertEqual(next_offset, 101)
