@@ -4,45 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="1896db06-6c18-4ea4-b43d-285831181c9c" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/.idea/inspectionProfiles/profiles_settings.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/bot/catalog.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/bot/clock.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/bot/handlers/ensure_user.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/bot/handlers/pizza_drink.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/bot/handlers/pizza_size.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/bot/handlers/pizza_type.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/bot/handlers/reply.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/bot/handlers/update_logger.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/bot/sqlite_storage.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/bot/storage.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/bot/telegram_update.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/migrations/01-telegram_updates.sql" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/migrations/02-users.sql" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tests/test_dispatcher_chain.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tests/test_ensure_user.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tests/test_pizza_drink.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tests/test_pizza_size.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tests/test_pizza_type.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tests/test_storage.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tests/test_update_logger.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dockerfile" beforeDir="false" afterPath="$PROJECT_DIR$/Dockerfile" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/bot/__main__.py" beforeDir="false" afterPath="$PROJECT_DIR$/bot/__main__.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/bot/dispatcher.py" beforeDir="false" afterPath="$PROJECT_DIR$/bot/dispatcher.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/bot/handlers/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/bot/handlers/__init__.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/bot/handlers/handler.py" beforeDir="false" afterPath="$PROJECT_DIR$/bot/handlers/handler.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/bot/long_polling.py" beforeDir="false" afterPath="$PROJECT_DIR$/bot/long_polling.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/bot/messenger.py" beforeDir="false" afterPath="$PROJECT_DIR$/bot/messenger.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/bot/telegram_messenger.py" beforeDir="false" afterPath="$PROJECT_DIR$/bot/telegram_messenger.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pyproject.toml" beforeDir="false" afterPath="$PROJECT_DIR$/pyproject.toml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/test_dispatcher.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/test_dispatcher.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/test_long_polling.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/test_long_polling.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/uv.lock" beforeDir="false" afterPath="$PROJECT_DIR$/uv.lock" afterDir="false" />
-    </list>
+    <list default="true" id="1896db06-6c18-4ea4-b43d-285831181c9c" name="Changes" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
