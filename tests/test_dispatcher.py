@@ -71,6 +71,7 @@ class DispatcherOrderTest(unittest.TestCase):
         self.sent: list[dict[str, Any]] = []
         self.answered: list[dict[str, Any]] = []
         self.deleted: list[dict[str, Any]] = []
+
         async def fake_send(**kwargs: Any) -> None:
             self.sent.append(kwargs)
 
