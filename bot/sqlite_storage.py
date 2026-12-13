@@ -124,6 +124,8 @@ class SqliteStorage(Storage):
         self._connection.commit()
 
     def _migrate(self, migrations_dir: str) -> None:
+        if not os.path.exists(migrations_dir):
+            return
         names = sorted(
             name for name in os.listdir(migrations_dir) if name.endswith(".sql")
         )

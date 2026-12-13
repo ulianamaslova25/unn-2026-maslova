@@ -1,3 +1,4 @@
+import asyncio
 from typing import Any
 
 from bot.handlers.handler import Handler, HandlerStatus
@@ -11,11 +12,22 @@ class Dispatcher:
         self._messenger = messenger
         self._storage = storage
         self._handlers: list[Handler] = []
+        self._user_locks: dict[int, asyncio.Lock] = {}
 
     def add_handlers(self, *handlers: Handler) -> None:
         self._handlers.extend(handlers)
 
     async def dispatch(self, update: dict[str, Any]) -> None:
+        user_id = telegram_user_id(update)
+        if user_id is None:
+            await self._process_update(update)
+            return
+
+        lock = self._user_locks.setdefault(user_id, asyncio.Lock())
+        async with lock:
+            await self._process_update(update)
+
+    async def _process_update(self, update: dict[str, Any]) -> None:
         state = self._user_state(update)
         for handler in self._handlers:
             if not handler.can_handle(update, state):
