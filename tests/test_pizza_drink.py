@@ -1,3 +1,4 @@
+import asyncio
 import unittest
 from typing import Any
 
@@ -66,11 +67,21 @@ class PizzaDrinkHandlerTest(unittest.TestCase):
         answered: list[dict[str, Any]] = []
         deleted: list[dict[str, Any]] = []
         saved: list[dict[str, Any]] = []
+
+        async def fake_send_message(**kwargs: Any) -> None:
+            sent.append(kwargs)
+
+        async def fake_answer(**kwargs: Any) -> None:
+            answered.append(kwargs)
+
+        async def fake_delete(**kwargs: Any) -> None:
+            deleted.append(kwargs)
+
         messenger: Messenger = Fake(
             {
-                "send_message": lambda **kwargs: sent.append(kwargs),
-                "answer_callback_query": lambda **kwargs: answered.append(kwargs),
-                "delete_message": lambda **kwargs: deleted.append(kwargs),
+                "send_message": fake_send_message,
+                "answer_callback_query": fake_answer,
+                "delete_message": fake_delete,
             }
         )
         storage: Storage = Fake(
@@ -80,8 +91,10 @@ class PizzaDrinkHandlerTest(unittest.TestCase):
             }
         )
 
-        status = PizzaDrinkHandler(_clock(500)).handle(
-            _callback("cola"), WAITING_FOR_DRINK, messenger, storage
+        status = asyncio.run(
+            PizzaDrinkHandler(_clock(500)).handle(
+                _callback("cola"), WAITING_FOR_DRINK, messenger, storage
+            )
         )
 
         self.assertEqual(status, HandlerStatus.STOP)
@@ -107,11 +120,21 @@ class PizzaDrinkHandlerTest(unittest.TestCase):
     def test_no_drink_is_stored(self) -> None:
         sent: list[dict[str, Any]] = []
         saved: list[dict[str, Any]] = []
+
+        async def fake_send_message(**kwargs: Any) -> None:
+            sent.append(kwargs)
+
+        async def fake_answer(**_kwargs: Any) -> None:
+            pass
+
+        async def fake_delete(**_kwargs: Any) -> None:
+            pass
+
         messenger: Messenger = Fake(
             {
-                "send_message": lambda **kwargs: sent.append(kwargs),
-                "answer_callback_query": lambda **_kwargs: None,
-                "delete_message": lambda **_kwargs: None,
+                "send_message": fake_send_message,
+                "answer_callback_query": fake_answer,
+                "delete_message": fake_delete,
             }
         )
         storage: Storage = Fake(
@@ -121,8 +144,10 @@ class PizzaDrinkHandlerTest(unittest.TestCase):
             }
         )
 
-        PizzaDrinkHandler(_clock(500)).handle(
-            _callback("none"), WAITING_FOR_DRINK, messenger, storage
+        asyncio.run(
+            PizzaDrinkHandler(_clock(500)).handle(
+                _callback("none"), WAITING_FOR_DRINK, messenger, storage
+            )
         )
 
         self.assertEqual(saved[0]["order"]["drink"], "none")
@@ -131,9 +156,11 @@ class PizzaDrinkHandlerTest(unittest.TestCase):
     def test_text_repeats_drink_menu(self) -> None:
         sent: list[dict[str, Any]] = []
         saved: list[dict[str, Any]] = []
-        messenger: Messenger = Fake(
-            {"send_message": lambda **kwargs: sent.append(kwargs)}
-        )
+
+        async def fake_send_message(**kwargs: Any) -> None:
+            sent.append(kwargs)
+
+        messenger: Messenger = Fake({"send_message": fake_send_message})
         storage: Storage = Fake(
             {
                 "get_user": lambda _telegram_user_id: _user(),
@@ -141,8 +168,10 @@ class PizzaDrinkHandlerTest(unittest.TestCase):
             }
         )
 
-        PizzaDrinkHandler(_clock(0)).handle(
-            _text(), WAITING_FOR_DRINK, messenger, storage
+        asyncio.run(
+            PizzaDrinkHandler(_clock(0)).handle(
+                _text(), WAITING_FOR_DRINK, messenger, storage
+            )
         )
 
         self.assertEqual(saved, [])

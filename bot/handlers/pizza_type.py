@@ -1,3 +1,4 @@
+import asyncio
 from typing import Any
 
 from bot.catalog import (
@@ -29,7 +30,7 @@ class PizzaTypeHandler(Handler):
             return True
         return state in {None, WAITING_FOR_PIZZA_TYPE, FINISHED}
 
-    def handle(
+    async def handle(
         self,
         update: dict[str, Any],
         state: str | None,
@@ -40,7 +41,7 @@ class PizzaTypeHandler(Handler):
         target_chat = chat_id(update)
         if user_id is None or target_chat is None:
             return HandlerStatus.STOP
-        drop_keyboard(update, messenger)
+
         if _message_text(update) == "/start" or state == FINISHED:
             storage.save_order(
                 telegram_user_id=user_id,
@@ -48,9 +49,9 @@ class PizzaTypeHandler(Handler):
                 order={},
                 updated_at=self._clock.now(),
             )
-            send_menu(messenger, target_chat, PIZZA_PROMPT, PIZZAS)
-            acknowledge(update, messenger)
+            await send_menu(messenger, target_chat, PIZZA_PROMPT, PIZZAS)
             return HandlerStatus.STOP
+
         selected = choice(PIZZAS, callback_data(update))
         if selected is not None:
             storage.save_order(
@@ -59,11 +60,16 @@ class PizzaTypeHandler(Handler):
                 order={"type": selected},
                 updated_at=self._clock.now(),
             )
-            send_menu(messenger, target_chat, SIZE_PROMPT, SIZES)
-            acknowledge(update, messenger)
+            # Три действия одновременно (пачкой)
+            await asyncio.gather(
+                drop_keyboard(update, messenger),
+                send_menu(messenger, target_chat, SIZE_PROMPT, SIZES),
+                acknowledge(update, messenger),
+            )
             return HandlerStatus.STOP
-        send_menu(messenger, target_chat, PIZZA_PROMPT, PIZZAS)
-        acknowledge(update, messenger)
+
+        await send_menu(messenger, target_chat, PIZZA_PROMPT, PIZZAS)
+        await acknowledge(update, messenger)
         return HandlerStatus.STOP
 
 

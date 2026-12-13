@@ -1,3 +1,4 @@
+import asyncio
 from typing import Any
 
 from bot.catalog import (
@@ -24,7 +25,7 @@ class PizzaSizeHandler(Handler):
     def can_handle(self, update: dict[str, Any], state: str | None) -> bool:
         return state == WAITING_FOR_PIZZA_SIZE and telegram_user(update) is not None
 
-    def handle(
+    async def handle(
         self,
         update: dict[str, Any],
         _state: str | None,
@@ -35,7 +36,7 @@ class PizzaSizeHandler(Handler):
         target_chat = chat_id(update)
         if user_id is None or target_chat is None:
             return HandlerStatus.STOP
-        drop_keyboard(update, messenger)
+
         selected = choice(SIZES, callback_data(update))
         if selected is not None:
             order = remembered_order(storage, user_id)
@@ -46,9 +47,15 @@ class PizzaSizeHandler(Handler):
                 order=order,
                 updated_at=self._clock.now(),
             )
-            send_menu(messenger, target_chat, DRINK_PROMPT, DRINKS)
-            acknowledge(update, messenger)
+            await asyncio.gather(
+                drop_keyboard(update, messenger),
+                send_menu(messenger, target_chat, DRINK_PROMPT, DRINKS),
+                acknowledge(update, messenger),
+            )
             return HandlerStatus.STOP
-        send_menu(messenger, target_chat, SIZE_PROMPT, SIZES)
-        acknowledge(update, messenger)
+
+        await asyncio.gather(
+            send_menu(messenger, target_chat, SIZE_PROMPT, SIZES),
+            acknowledge(update, messenger),
+        )
         return HandlerStatus.STOP

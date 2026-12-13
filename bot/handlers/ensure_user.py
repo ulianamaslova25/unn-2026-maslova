@@ -15,7 +15,7 @@ class EnsureUserHandler(Handler):
     def can_handle(self, update: dict[str, Any], _state: str | None) -> bool:
         return telegram_user(update) is not None
 
-    def handle(
+    async def handle(
         self,
         update: dict[str, Any],
         _state: str | None,

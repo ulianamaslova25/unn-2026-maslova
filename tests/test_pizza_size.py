@@ -1,3 +1,4 @@
+import asyncio
 import unittest
 from typing import Any
 
@@ -75,11 +76,21 @@ class PizzaSizeHandlerTest(unittest.TestCase):
         answered: list[dict[str, Any]] = []
         deleted: list[dict[str, Any]] = []
         saved: list[dict[str, Any]] = []
+
+        async def fake_send_message(**kwargs: Any) -> None:
+            sent.append(kwargs)
+
+        async def fake_answer(**kwargs: Any) -> None:
+            answered.append(kwargs)
+
+        async def fake_delete(**kwargs: Any) -> None:
+            deleted.append(kwargs)
+
         messenger: Messenger = Fake(
             {
-                "send_message": lambda **kwargs: sent.append(kwargs),
-                "answer_callback_query": lambda **kwargs: answered.append(kwargs),
-                "delete_message": lambda **kwargs: deleted.append(kwargs),
+                "send_message": fake_send_message,
+                "answer_callback_query": fake_answer,
+                "delete_message": fake_delete,
             }
         )
         storage: Storage = Fake(
@@ -89,8 +100,10 @@ class PizzaSizeHandlerTest(unittest.TestCase):
             }
         )
 
-        status = PizzaSizeHandler(_clock(400)).handle(
-            _callback("large"), WAITING_FOR_PIZZA_SIZE, messenger, storage
+        status = asyncio.run(
+            PizzaSizeHandler(_clock(400)).handle(
+                _callback("large"), WAITING_FOR_PIZZA_SIZE, messenger, storage
+            )
         )
 
         self.assertEqual(status, HandlerStatus.STOP)
@@ -121,9 +134,11 @@ class PizzaSizeHandlerTest(unittest.TestCase):
     def test_text_repeats_size_menu(self) -> None:
         sent: list[dict[str, Any]] = []
         saved: list[dict[str, Any]] = []
-        messenger: Messenger = Fake(
-            {"send_message": lambda **kwargs: sent.append(kwargs)}
-        )
+
+        async def fake_send_message(**kwargs: Any) -> None:
+            sent.append(kwargs)
+
+        messenger: Messenger = Fake({"send_message": fake_send_message})
         storage: Storage = Fake(
             {
                 "get_user": lambda _telegram_user_id: _user(),
@@ -131,8 +146,10 @@ class PizzaSizeHandlerTest(unittest.TestCase):
             }
         )
 
-        PizzaSizeHandler(_clock(0)).handle(
-            _text(), WAITING_FOR_PIZZA_SIZE, messenger, storage
+        asyncio.run(
+            PizzaSizeHandler(_clock(0)).handle(
+                _text(), WAITING_FOR_PIZZA_SIZE, messenger, storage
+            )
         )
 
         self.assertEqual(saved, [])

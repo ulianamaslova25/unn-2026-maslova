@@ -1,3 +1,4 @@
+import asyncio
 import unittest
 from typing import Any
 
@@ -73,13 +74,17 @@ class PizzaTypeHandlerTest(unittest.TestCase):
     def test_text_shows_pizza_menu(self) -> None:
         sent: list[dict[str, Any]] = []
         saved: list[dict[str, Any]] = []
-        messenger: Messenger = Fake(
-            {"send_message": lambda **kwargs: sent.append(kwargs)}
-        )
+
+        async def fake_send_message(**kwargs: Any) -> None:
+            sent.append(kwargs)
+
+        messenger: Messenger = Fake({"send_message": fake_send_message})
         storage: Storage = Fake({"save_order": lambda **kwargs: saved.append(kwargs)})
 
-        status = PizzaTypeHandler(_clock(0)).handle(
-            _text("привет"), WAITING_FOR_PIZZA_TYPE, messenger, storage
+        status = asyncio.run(
+            PizzaTypeHandler(_clock(0)).handle(
+                _text("привет"), WAITING_FOR_PIZZA_TYPE, messenger, storage
+            )
         )
 
         self.assertEqual(status, HandlerStatus.STOP)
@@ -98,13 +103,17 @@ class PizzaTypeHandlerTest(unittest.TestCase):
     def test_start_resets_order_from_size(self) -> None:
         sent: list[dict[str, Any]] = []
         saved: list[dict[str, Any]] = []
-        messenger: Messenger = Fake(
-            {"send_message": lambda **kwargs: sent.append(kwargs)}
-        )
+
+        async def fake_send_message(**kwargs: Any) -> None:
+            sent.append(kwargs)
+
+        messenger: Messenger = Fake({"send_message": fake_send_message})
         storage: Storage = Fake({"save_order": lambda **kwargs: saved.append(kwargs)})
 
-        status = PizzaTypeHandler(_clock(5)).handle(
-            _text("/start"), WAITING_FOR_PIZZA_SIZE, messenger, storage
+        status = asyncio.run(
+            PizzaTypeHandler(_clock(5)).handle(
+                _text("/start"), WAITING_FOR_PIZZA_SIZE, messenger, storage
+            )
         )
 
         self.assertEqual(status, HandlerStatus.STOP)
@@ -130,17 +139,29 @@ class PizzaTypeHandlerTest(unittest.TestCase):
         answered: list[dict[str, Any]] = []
         deleted: list[dict[str, Any]] = []
         saved: list[dict[str, Any]] = []
+
+        async def fake_send_message(**kwargs: Any) -> None:
+            sent.append(kwargs)
+
+        async def fake_answer(**kwargs: Any) -> None:
+            answered.append(kwargs)
+
+        async def fake_delete(**kwargs: Any) -> None:
+            deleted.append(kwargs)
+
         messenger: Messenger = Fake(
             {
-                "send_message": lambda **kwargs: sent.append(kwargs),
-                "answer_callback_query": lambda **kwargs: answered.append(kwargs),
-                "delete_message": lambda **kwargs: deleted.append(kwargs),
+                "send_message": fake_send_message,
+                "answer_callback_query": fake_answer,
+                "delete_message": fake_delete,
             }
         )
         storage: Storage = Fake({"save_order": lambda **kwargs: saved.append(kwargs)})
 
-        status = PizzaTypeHandler(_clock(200)).handle(
-            _callback("pepperoni"), WAITING_FOR_PIZZA_TYPE, messenger, storage
+        status = asyncio.run(
+            PizzaTypeHandler(_clock(200)).handle(
+                _callback("pepperoni"), WAITING_FOR_PIZZA_TYPE, messenger, storage
+            )
         )
 
         self.assertEqual(status, HandlerStatus.STOP)
@@ -165,17 +186,29 @@ class PizzaTypeHandlerTest(unittest.TestCase):
     def test_unknown_callback_repeats_pizza_menu(self) -> None:
         sent: list[dict[str, Any]] = []
         saved: list[dict[str, Any]] = []
+
+        async def fake_send_message(**kwargs: Any) -> None:
+            sent.append(kwargs)
+
+        async def fake_answer(**_kwargs: Any) -> None:
+            pass
+
+        async def fake_delete(**_kwargs: Any) -> None:
+            pass
+
         messenger: Messenger = Fake(
             {
-                "send_message": lambda **kwargs: sent.append(kwargs),
-                "answer_callback_query": lambda **_kwargs: None,
-                "delete_message": lambda **_kwargs: None,
+                "send_message": fake_send_message,
+                "answer_callback_query": fake_answer,
+                "delete_message": fake_delete,
             }
         )
         storage: Storage = Fake({"save_order": lambda **kwargs: saved.append(kwargs)})
 
-        PizzaTypeHandler(_clock(0)).handle(
-            _callback("large"), WAITING_FOR_PIZZA_TYPE, messenger, storage
+        asyncio.run(
+            PizzaTypeHandler(_clock(0)).handle(
+                _callback("large"), WAITING_FOR_PIZZA_TYPE, messenger, storage
+            )
         )
 
         self.assertEqual(saved, [])
@@ -184,17 +217,29 @@ class PizzaTypeHandlerTest(unittest.TestCase):
     def test_finished_starts_new_order(self) -> None:
         sent: list[dict[str, Any]] = []
         saved: list[dict[str, Any]] = []
+
+        async def fake_send_message(**kwargs: Any) -> None:
+            sent.append(kwargs)
+
+        async def fake_answer(**_kwargs: Any) -> None:
+            pass
+
+        async def fake_delete(**_kwargs: Any) -> None:
+            pass
+
         messenger: Messenger = Fake(
             {
-                "send_message": lambda **kwargs: sent.append(kwargs),
-                "answer_callback_query": lambda **_kwargs: None,
-                "delete_message": lambda **_kwargs: None,
+                "send_message": fake_send_message,
+                "answer_callback_query": fake_answer,
+                "delete_message": fake_delete,
             }
         )
         storage: Storage = Fake({"save_order": lambda **kwargs: saved.append(kwargs)})
 
-        PizzaTypeHandler(_clock(300)).handle(
-            _callback("pepperoni"), FINISHED, messenger, storage
+        asyncio.run(
+            PizzaTypeHandler(_clock(300)).handle(
+                _callback("pepperoni"), FINISHED, messenger, storage
+            )
         )
 
         self.assertEqual(saved[0]["state"], WAITING_FOR_PIZZA_TYPE)

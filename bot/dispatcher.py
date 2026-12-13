@@ -15,12 +15,12 @@ class Dispatcher:
     def add_handlers(self, *handlers: Handler) -> None:
         self._handlers.extend(handlers)
 
-    def dispatch(self, update: dict[str, Any]) -> None:
+    async def dispatch(self, update: dict[str, Any]) -> None:
         state = self._user_state(update)
         for handler in self._handlers:
             if not handler.can_handle(update, state):
                 continue
-            status = handler.handle(update, state, self._messenger, self._storage)
+            status = await handler.handle(update, state, self._messenger, self._storage)
             if status == HandlerStatus.STOP:
                 break
 

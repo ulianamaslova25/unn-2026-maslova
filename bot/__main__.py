@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import os
 
@@ -12,7 +13,7 @@ from bot.telegram_messenger import TelegramMessenger
 logger = logging.getLogger(__name__)
 
 
-def main() -> None:
+async def main() -> None:
     logging.basicConfig(level=logging.INFO)
 
     messenger: Messenger = TelegramMessenger(
@@ -27,12 +28,15 @@ def main() -> None:
     dispatcher = Dispatcher(messenger, storage)
     dispatcher.add_handlers(*get_handlers(clock))
     try:
-        start_long_polling(dispatcher, messenger)
-    except KeyboardInterrupt:
+        await start_long_polling(dispatcher, messenger)
+    except asyncio.CancelledError:
         logger.info("Bye!")
     finally:
         storage.close()
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        asyncio.run(main())
+    except KeyboardInterrupt:
+        logger.info("Bye!")

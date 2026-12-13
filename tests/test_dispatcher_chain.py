@@ -1,3 +1,4 @@
+import asyncio
 import unittest
 from typing import Any, override
 
@@ -23,7 +24,7 @@ class RecordingHandler(Handler):
         return self._can_handle
 
     @override
-    def handle(
+    async def handle(
         self,
         _update: dict[str, Any],
         _state: str | None,
@@ -45,7 +46,7 @@ class StateReadingHandler(Handler):
         return True
 
     @override
-    def handle(
+    async def handle(
         self,
         _update: dict[str, Any],
         _state: str | None,
@@ -70,7 +71,7 @@ class DispatcherChainTest(unittest.TestCase):
     def dispatch(self, first: RecordingHandler, second: RecordingHandler) -> None:
         dispatcher = Dispatcher(Fake({}), Fake({}))
         dispatcher.add_handlers(first, second)
-        dispatcher.dispatch({"update_id": 1})
+        asyncio.run(dispatcher.dispatch({"update_id": 1}))
 
     def test_stop_breaks_chain(self) -> None:
         calls: list[str] = []
@@ -156,15 +157,17 @@ class DispatcherChainTest(unittest.TestCase):
             StateReadingHandler(seen, holder),
             StateReadingHandler(seen, holder),
         )
-        dispatcher.dispatch(
-            {
-                "update_id": 1,
-                "message": {
-                    "from": {"id": 7, "first_name": "Ivan"},
-                    "chat": {"id": 7},
-                    "text": "hi",
-                },
-            }
+        asyncio.run(
+            dispatcher.dispatch(
+                {
+                    "update_id": 1,
+                    "message": {
+                        "from": {"id": 7, "first_name": "Ivan"},
+                        "chat": {"id": 7},
+                        "text": "hi",
+                    },
+                }
+            )
         )
 
         self.assertEqual(reads, [7])

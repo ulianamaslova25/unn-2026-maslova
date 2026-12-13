@@ -1,3 +1,4 @@
+import asyncio
 import unittest
 from typing import Any
 
@@ -33,8 +34,10 @@ class UpdateLoggerHandlerTest(unittest.TestCase):
         storage: Storage = Fake({"add_update": add_update})
         messenger: Messenger = Fake({})
 
-        status = UpdateLoggerHandler(_clock(1_700_000_000)).handle(
-            update, None, messenger, storage
+        status = asyncio.run(
+            UpdateLoggerHandler(_clock(1_700_000_000)).handle(
+                update, None, messenger, storage
+            )
         )
 
         self.assertEqual(status, HandlerStatus.CONTINUE)

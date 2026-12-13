@@ -13,7 +13,7 @@ class UpdateLoggerHandler(Handler):
     def can_handle(self, _update: dict[str, Any], _state: str | None) -> bool:
         return True
 
-    def handle(
+    async def handle(
         self,
         update: dict[str, Any],
         _state: str | None,

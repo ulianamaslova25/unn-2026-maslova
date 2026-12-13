@@ -1,3 +1,4 @@
+import asyncio
 import contextlib
 import os
 import sqlite3
@@ -70,11 +71,20 @@ class DispatcherOrderTest(unittest.TestCase):
         self.sent: list[dict[str, Any]] = []
         self.answered: list[dict[str, Any]] = []
         self.deleted: list[dict[str, Any]] = []
+        async def fake_send(**kwargs: Any) -> None:
+            self.sent.append(kwargs)
+
+        async def fake_answer(**kwargs: Any) -> None:
+            self.answered.append(kwargs)
+
+        async def fake_delete(**kwargs: Any) -> None:
+            self.deleted.append(kwargs)
+
         messenger: Messenger = Fake(
             {
-                "send_message": lambda **kwargs: self.sent.append(kwargs),
-                "answer_callback_query": lambda **kwargs: self.answered.append(kwargs),
-                "delete_message": lambda **kwargs: self.deleted.append(kwargs),
+                "send_message": fake_send,
+                "answer_callback_query": fake_answer,
+                "delete_message": fake_delete,
             }
         )
         self.storage = SqliteStorage(self.path, MIGRATIONS)
@@ -93,15 +103,15 @@ class DispatcherOrderTest(unittest.TestCase):
         self.assertIsInstance(handlers[4], PizzaDrinkHandler)
 
     def test_order_flow(self) -> None:
-        self.dispatcher.dispatch(_text(1, "привет"))
+        asyncio.run(self.dispatcher.dispatch(_text(1, "привет")))
         created = self.storage.get_user(7)
-        self.dispatcher.dispatch(_callback(2, "pepperoni"))
+        asyncio.run(self.dispatcher.dispatch(_callback(2, "pepperoni")))
         sized = self.storage.get_user(7)
-        self.dispatcher.dispatch(_callback(3, "large"))
+        asyncio.run(self.dispatcher.dispatch(_callback(3, "large")))
         drinking = self.storage.get_user(7)
-        self.dispatcher.dispatch(_callback(4, "cola"))
+        asyncio.run(self.dispatcher.dispatch(_callback(4, "cola")))
         finished = self.storage.get_user(7)
-        self.dispatcher.dispatch(_text(5, "ещё"))
+        asyncio.run(self.dispatcher.dispatch(_text(5, "ещё")))
         restarted = self.storage.get_user(7)
 
         assert created is not None
@@ -163,9 +173,9 @@ class DispatcherOrderTest(unittest.TestCase):
         self.assertEqual(logged[0], 5)
 
     def test_start_resets_after_pepperoni(self) -> None:
-        self.dispatcher.dispatch(_text(1, "/start"))
-        self.dispatcher.dispatch(_callback(2, "pepperoni"))
-        self.dispatcher.dispatch(_text(3, "/start"))
+        asyncio.run(self.dispatcher.dispatch(_text(1, "/start")))
+        asyncio.run(self.dispatcher.dispatch(_callback(2, "pepperoni")))
+        asyncio.run(self.dispatcher.dispatch(_text(3, "/start")))
         user = self.storage.get_user(7)
 
         assert user is not None

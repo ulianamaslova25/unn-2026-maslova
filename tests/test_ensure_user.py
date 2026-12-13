@@ -1,3 +1,4 @@
+import asyncio
 import unittest
 from typing import Any
 
@@ -68,8 +69,10 @@ class EnsureUserHandlerTest(unittest.TestCase):
             }
         )
 
-        status = EnsureUserHandler(_clock(1_700_000_000)).handle(
-            update, None, messenger, storage
+        status = asyncio.run(
+            EnsureUserHandler(_clock(1_700_000_000)).handle(
+                update, None, messenger, storage
+            )
         )
 
         self.assertEqual(status, HandlerStatus.CONTINUE)
@@ -98,11 +101,13 @@ class EnsureUserHandlerTest(unittest.TestCase):
             }
         )
 
-        EnsureUserHandler(_clock(50)).handle(
-            _callback({"id": 8, "first_name": "Anna"}, "cola"),
-            None,
-            Fake({}),
-            storage,
+        asyncio.run(
+            EnsureUserHandler(_clock(50)).handle(
+                _callback({"id": 8, "first_name": "Anna"}, "cola"),
+                None,
+                Fake({}),
+                storage,
+            )
         )
 
         self.assertEqual(created[0]["telegram_user_id"], 8)
@@ -136,8 +141,10 @@ class EnsureUserHandlerTest(unittest.TestCase):
         )
         update = _message({"id": 7, "first_name": "Ivan", "username": "ivan"})
 
-        status = EnsureUserHandler(_clock(80)).handle(
-            update, existing.state, Fake({}), storage
+        status = asyncio.run(
+            EnsureUserHandler(_clock(80)).handle(
+                update, existing.state, Fake({}), storage
+            )
         )
 
         self.assertEqual(status, HandlerStatus.CONTINUE)
