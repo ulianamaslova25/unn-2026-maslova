@@ -6,10 +6,8 @@
   <component name="ChangeListManager">
     <list default="true" id="1896db06-6c18-4ea4-b43d-285831181c9c" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Makefile" beforeDir="false" afterPath="$PROJECT_DIR$/Makefile" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/bot/dispatcher.py" beforeDir="false" afterPath="$PROJECT_DIR$/bot/dispatcher.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dockerfile" beforeDir="false" afterPath="$PROJECT_DIR$/Dockerfile" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/bot/long_polling.py" beforeDir="false" afterPath="$PROJECT_DIR$/bot/long_polling.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/bot/sqlite_storage.py" beforeDir="false" afterPath="$PROJECT_DIR$/bot/sqlite_storage.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

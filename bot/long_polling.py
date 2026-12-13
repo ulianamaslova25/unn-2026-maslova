@@ -10,6 +10,18 @@ RETRY_DELAY = 1
 logger = logging.getLogger(__name__)
 
 
+def _handle_task_done(
+    task: asyncio.Task[Any], background_tasks: set[asyncio.Task[Any]]
+) -> None:
+    background_tasks.discard(task)
+    if not task.cancelled() and task.exception() is not None:
+        logger.error(
+            "Unhandled exception in task: %s",
+            task.exception(),
+            exc_info=task.exception(),
+        )
+
+
 async def poll_once(
     dispatcher: Dispatcher,
     messenger: Messenger,
@@ -28,7 +40,7 @@ async def poll_once(
             if background_tasks is not None:
                 task = asyncio.create_task(dispatcher.dispatch(update))
                 background_tasks.add(task)
-                task.add_done_callback(background_tasks.discard)
+                task.add_done_callback(lambda t: _handle_task_done(t, background_tasks))
             else:
                 await dispatcher.dispatch(update)
     return offset

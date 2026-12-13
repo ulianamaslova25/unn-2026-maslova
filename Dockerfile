@@ -11,8 +11,9 @@ COPY pyproject.toml uv.lock ./
 # Синхронизируем зависимости
 RUN uv sync --frozen --no-dev
 
-# Копируем код бота
+# Копируем код бота И МИГРАЦИИ
 COPY bot/ bot/
+COPY migrations/ migrations/
 
 # Настройки для SQLite базы данных и миграций
 ENV DATABASE_PATH=/data/database.sqlite
